@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriTrack OS — Intelligent Nutrition & Fitness Command Center</title>
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- External libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏆 NutriTrack OS</h1>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="tracker.toggleTheme()">
+                    <span>🌙</span> Theme
+                </button>
+                <button class="btn btn-outline" onclick="tracker.showAchievements()">
+                    <span>🏆</span> Achievements
+                </button>
+                <button class="btn btn-outline" onclick="tracker.showRecipes()">
+                    <span>📖</span> Recipes
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="dashboard">
+            <!-- Add Meal Card with Macros -->
+            <div class="card">
+                <h3>📝 Add Meal with Macros</h3>
+                <div class="input-group">
+                    <input type="text" id="food" class="input-field" placeholder="Meal name">
+                    <select id="category" class="input-field">
+                        <option value="Breakfast">🍳 Breakfast</option>
+                        <option value="Lunch">🥗 Lunch</option>
+                        <option value="Dinner">🍽️ Dinner</option>
+                        <option value="Snacks">🍪 Snacks</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <input type="number" id="calories" class="input-field" placeholder="Calories" min="0" value="300">
+                    <input type="number" id="protein" class="input-field" placeholder="Protein (g)" min="0" value="0">
+                </div>
+                
+                <div class="input-group">
+                    <input type="number" id="carbs" class="input-field" placeholder="Carbs (g)" min="0" value="0">
+                    <input type="number" id="fat" class="input-field" placeholder="Fat (g)" min="0" value="0">
+                </div>
+
+                <!-- Photo Upload -->
+                <div class="photo-upload" style="margin-bottom: 15px;">
+                    <div class="photo-preview" id="photoPreview" onclick="document.getElementById('mealPhoto').click()">
+                        <span>📸 Add Photo</span>
+                    </div>
+                    <input type="file" id="mealPhoto" accept="image/*" style="display: none;">
+                </div>
+
+                <button class="btn" onclick="tracker.addMeal()">
+                    <span>➕</span> Add Meal
+                </button>
+            </div>
+
+            <!-- Daily Progress Card -->
+            <div class="card">
+                <h3>📊 Daily Progress</h3>
+                <div class="input-group">
+                    <input type="number" id="goalInput" class="input-field" placeholder="Daily goal" value="2000">
+                    <button class="btn btn-small" onclick="tracker.setGoal()">Set Goal</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total">0</div>
+                        <div class="stat-label">Calories</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="goal">2000</div>
+                        <div class="stat-label">Goal</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="remain">0</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="percentage">0%</div>
+                        <div class="stat-label">Progress</div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Daily Goal Progress</span>
+                        <span id="progressText">0%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" id="bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Macro Progress -->
+                <div class="macro-circles">
+                    <div class="macro-item">
+                        <div class="macro-circle protein" id="proteinProgress">0g</div>
+                        <div>Protein</div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="macro-circle carbs" id="carbsProgress">0g</div>
+                        <div>Carbs</div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="macro-circle fat" id="fatProgress">0g</div>
+                        <div>Fat</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Water & Exercise Card -->
+            <div class="card">
+                <h3>💧 Water Intake</h3>
+                <div class="water-tracker">
+                    <div class="water-cups" id="waterCups"></div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="waterCount">0</div>
+                            <div class="stat-label">Cups (250ml)</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="waterTotal">0ml</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-small btn-success" onclick="tracker.addWater()">
+                        ➕ Add Cup
+                    </button>
+                </div>
+
+                <h3 style="margin-top: 25px;">🏃 Exercise</h3>
+                <div class="input-group">
+                    <input type="text" id="exerciseName" class="input-field" placeholder="Exercise">
+                    <input type="number" id="exerciseMinutes" class="input-field" placeholder="Minutes" min="0">
+                    <input type="number" id="exerciseCalories" class="input-field" placeholder="Calories burned" min="0">
+                </div>
+                <button class="btn btn-small" onclick="tracker.addExercise()">
+                    ➕ Add Exercise
+                </button>
+                <div class="exercise-list" id="exerciseList"></div>
+            </div>
+        </div>
+
+        <!-- Second Row -->
+        <div class="dashboard">
+            <!-- Meals List -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>📋 Today's Meals</h3>
+                    <div>
+                        <button class="btn btn-small btn-outline" onclick="tracker.clearFilters()">🔄 Clear</button>
+                        <button class="btn btn-small btn-danger" onclick="tracker.confirmDeleteAll()">🗑️ All</button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="search" class="input-field" placeholder="Search meals...">
+                    <select id="categoryFilter" class="input-field">
+                        <option value="">All Categories</option>
+                        <option value="Breakfast">Breakfast</option>
+                        <option value="Lunch">Lunch</option>
+                        <option value="Dinner">Dinner</option>
+                        <option value="Snacks">Snacks</option>
+                    </select>
+                </div>
+
+                <div class="meal-list" id="mealList"></div>
+            </div>
+
+            <!-- Analytics Card -->
+            <div class="card">
+                <h3>📈 Analytics</h3>
+                <div class="input-group">
+                    <select id="chartType" class="input-field">
+                        <option value="line">Calorie Trend</option>
+                        <option value="bar">Daily Comparison</option>
+                        <option value="doughnut">Category Distribution</option>
+                        <option value="radar">Macro Balance</option>
+                    </select>
+                    <select id="chartRange" class="input-field">
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="chart"></canvas>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-grid" style="margin-top: 20px;">
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgDaily">0</div>
+                        <div class="stat-label">Daily Avg</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="bestStreak">0</div>
+                        <div class="stat-label">Best Streak</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalMeals">0</div>
+                        <div class="stat-label">Total Meals</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="favMeal">-</div>
+                        <div class="stat-label">Favorite</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Management -->
+        <div class="card">
+            <h3>💾 Data Management</h3>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button class="btn btn-small btn-success" onclick="tracker.exportData()">📤 Export</button>
+                <button class="btn btn-small btn-outline" onclick="document.getElementById('importFile').click()">
+                    📥 Import
+                </button>
+                <button class="btn btn-small btn-outline" onclick="tracker.generateReport()">
+                    📊 Generate Report
+                </button>
+                <button class="btn btn-small btn-outline" onclick="tracker.shareProgress()">
+                    📱 Share Progress
+                </button>
+            </div>
+            <input type="file" id="importFile" accept=".json" style="display: none;">
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="achievementsModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">🏆 Your Achievements</h2>
+            <div class="achievements-grid" id="achievementsList"></div>
+            <button class="btn" onclick="tracker.closeModal()">Close</button>
+        </div>
+    </div>
+
+    <div class="modal" id="recipesModal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">📖 Recipe Suggestions</h2>
+            <div class="recipe-grid" id="recipesList"></div>
+            <button class="btn" onclick="tracker.closeModal()">Close</button>
+        </div>
+    </div>
+
+    <div class="modal" id="photoModal">
+        <div class="modal-content" style="text-align: center;">
+            <img id="fullSizePhoto" src="" style="max-width: 100%; border-radius: 12px;">
+            <button class="btn" style="margin-top: 20px;" onclick="tracker.closeModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- External JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
